@@ -52,10 +52,10 @@ export default function FilterFunnel({
               {/* centered bar -> funnel silhouette */}
               <div className="flex flex-1 justify-center">
                 <div
-                  className={`bar-anim flex h-8 items-center justify-center rounded-lg bg-gradient-to-r ${s.grad} shadow-sm`}
+                  className={`bar-anim flex h-8 items-center justify-center rounded-full bg-gradient-to-r ${s.grad} shadow-sm`}
                   style={{ width: `${pct}%` }}
                 >
-                  <CountUp value={count} className="text-sm font-bold text-white tabular-nums" />
+                  <CountUp value={count} className="text-[13px] font-bold text-white tabular-nums" />
                 </div>
               </div>
               <div className="flex w-44 shrink-0 items-center gap-1 text-[11px]">
