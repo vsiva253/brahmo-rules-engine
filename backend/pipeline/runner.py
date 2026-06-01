@@ -25,7 +25,8 @@ def _ms(t0: float) -> float:
     return round((time.perf_counter() - t0) * 1000, 2)
 
 
-def run_pipeline(repo: Repo, user_id: str, *, now: datetime | None = None) -> dict:
+def run_pipeline(repo: Repo, user_id: str, *, now: datetime | None = None,
+                 explain: bool = False) -> dict:
     now = now or datetime.now(timezone.utc)
     urow = repo.user(user_id)
     if urow is None:
@@ -70,6 +71,7 @@ def run_pipeline(repo: Repo, user_id: str, *, now: datetime | None = None) -> di
         blocked_tags=user.blocked_tags,
         threshold=threshold,
         now=now,
+        explain=explain,
     )
     timing["zone2_and_checks_ms"] = _ms(t)
 
@@ -104,6 +106,9 @@ def run_pipeline(repo: Repo, user_id: str, *, now: datetime | None = None) -> di
         "candidate_count": len(cands),
         "candidate_set": [c.to_dict() for c in cands],
         "candidate_groups": group_by_type(cands),
+        # operator/audit overlay — present only when explain=true; the candidate
+        # set itself stays silent (no indication of what was excluded).
+        "removed_by_check": result.get("removed"),
     }
 
 

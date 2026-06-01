@@ -10,7 +10,8 @@ async function get<T>(path: string): Promise<T> {
 
 export const api = {
   users: () => get<UserLite[]>("/api/users"),
-  pipeline: (userId: string) => get<PipelineResult>(`/api/pipeline/${userId}`),
+  pipeline: (userId: string, explain = false) =>
+    get<PipelineResult>(`/api/pipeline/${userId}${explain ? "?explain=true" : ""}`),
   graph: () => get<{ levels: GraphLevel[]; total_nodes: number }>("/api/graph"),
   compare: (ids: string[]) =>
     get<any[]>(`/api/compare?users=${encodeURIComponent(ids.join(","))}`),

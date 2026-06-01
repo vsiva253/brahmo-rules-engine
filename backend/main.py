@@ -81,9 +81,9 @@ def graph():
 
 
 @app.get("/api/pipeline/{user_id}")
-def pipeline(user_id: str):
+def pipeline(user_id: str, explain: bool = False):
     try:
-        return run_pipeline(repo, user_id)
+        return run_pipeline(repo, user_id, explain=explain)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
 

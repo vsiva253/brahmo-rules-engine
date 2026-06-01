@@ -33,6 +33,19 @@ export interface Candidate {
   came_from_zone2: boolean;
 }
 
+export interface RemovedNode {
+  id: string;
+  title: string;
+  type: string;
+  department: string | null;
+  compliance_tags: string[];
+  hierarchy_level_id: string;
+  status: string;
+  derivability_score: number;
+}
+
+export type RemovedByCheck = Record<string, RemovedNode[]> | null;
+
 export interface PipelineResult {
   user: string;
   user_name: string;
@@ -55,6 +68,7 @@ export interface PipelineResult {
   candidate_count: number;
   candidate_set: Candidate[];
   candidate_groups: Record<string, Candidate[]>;
+  removed_by_check: RemovedByCheck;
 }
 
 export interface GraphLevel {

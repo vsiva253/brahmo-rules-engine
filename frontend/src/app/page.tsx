@@ -15,6 +15,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [tab, setTab] = useState<"pipeline" | "compare">("pipeline");
+  const [tourCaption, setTourCaption] = useState<string | null>(null);
 
   useEffect(() => {
     api.users().then(setUsers).catch((e) => setErr(String(e)));
@@ -25,13 +26,29 @@ export default function Home() {
     setLoading(true);
     setErr(null);
     try {
-      setResult(await api.pipeline(id));
+      setResult(await api.pipeline(id, true)); // explain=true -> funnel drill-down
     } catch (e) {
       setErr(String(e));
       setResult(null);
     } finally {
       setLoading(false);
     }
+  }
+
+  const TOUR = [
+    { id: "U-PRIYA", cap: "Nurse Priya — VIEWER, ceiling L10. BFS reaches only the Ortho branch → 13 nodes. Cardiology, Paeds, Medicine are silently absent." },
+    { id: "U-VIKRAM", cap: "Dr. Vikram — HOD. Same graph, same code. Permission now opens every level → the L5/L8 ortho decisions Priya couldn't see appear. 21 nodes." },
+    { id: "U-SURESH", cap: "Admin Suresh — ADMIN, full clearance. Sees the whole graph, minus only stale and AI-derivable nodes. 42 nodes." },
+  ];
+
+  async function runTour() {
+    setTab("pipeline");
+    for (const step of TOUR) {
+      setTourCaption(step.cap);
+      setUserId(step.id);
+      await new Promise((r) => setTimeout(r, 4000));
+    }
+    setTourCaption(null);
   }
 
   useEffect(() => {
@@ -115,6 +132,13 @@ export default function Home() {
             >
               {loading ? "Running…" : "Run Pipeline"}
             </button>
+            <button
+              onClick={runTour}
+              disabled={!!tourCaption}
+              className="rounded-md border border-fuchsia-500/50 bg-fuchsia-500/10 px-3 py-1.5 text-sm font-semibold text-fuchsia-200 hover:bg-fuchsia-500/20 disabled:opacity-50"
+            >
+              {tourCaption ? "Touring…" : "▶ Guided tour"}
+            </button>
             {sel && (
               <span className="text-xs text-slate-400">
                 clearance: {sel.compliance_clearance.length
@@ -130,9 +154,19 @@ export default function Home() {
             )}
           </div>
 
+          {/* Guided-tour caption */}
+          {tourCaption && (
+            <div className="mb-4 rounded-lg border border-fuchsia-500/40 bg-fuchsia-500/10 p-3 text-sm text-fuchsia-100">
+              <span className="mr-2 font-semibold text-fuchsia-300">TOUR</span>
+              {tourCaption}
+            </div>
+          )}
+
           {/* Stage summary cards */}
           {result && (
-            <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div
+              className={`mb-5 grid grid-cols-2 gap-3 transition-opacity md:grid-cols-4 ${loading ? "opacity-40" : ""}`}
+            >
               <StageCard label="TOTAL" value={result.funnel.total_nodes} sub="in graph" />
               <StageCard label="BFS REACH" value={result.funnel.after_bfs} sub="reachable" />
               <StageCard label="+ ZONE 2" value={result.funnel.after_zone2} sub="combined" />
@@ -147,11 +181,11 @@ export default function Home() {
 
           {/* Funnel */}
           {result && (
-            <section className="mb-5 rounded-lg border border-line bg-panel/40 p-4">
+            <section className={`mb-5 rounded-lg border border-line bg-panel/40 p-4 transition-opacity ${loading ? "opacity-40" : ""}`}>
               <h2 className="mb-3 text-sm font-semibold text-slate-200">
                 Filter Funnel — where each check removed nodes
               </h2>
-              <FilterFunnel funnel={result.funnel} />
+              <FilterFunnel funnel={result.funnel} removed={result.removed_by_check} />
             </section>
           )}
 

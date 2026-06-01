@@ -33,6 +33,20 @@ def _passes_temporal(node: dict, now: datetime) -> bool:
     return True
 
 
+def _diff(prev: list[dict], curr: list[dict]) -> list[dict]:
+    """Nodes present in `prev` but dropped in `curr` -> compact records."""
+    keep = {n["id"] for n in curr}
+    return [
+        {"id": n["id"], "title": n["title"], "type": n["type"],
+         "department": n.get("department"),
+         "compliance_tags": n.get("compliance_tags") or [],
+         "hierarchy_level_id": n["hierarchy_level_id"],
+         "status": n.get("status"),
+         "derivability_score": float(n["derivability_score"])}
+        for n in prev if n["id"] not in keep
+    ]
+
+
 def _parse_ts(s: str) -> datetime:
     s = s.replace("Z", "+00:00")
     dt = datetime.fromisoformat(s)
@@ -61,6 +75,7 @@ class Repo:
         blocked_tags: set[str],
         threshold: float,
         now: Optional[datetime] = None,
+        explain: bool = False,
     ) -> dict:
         """Run BFS-pool assembly + the 5 sequential checks.
 
@@ -106,6 +121,7 @@ class MemoryRepo(Repo):
         blocked_tags: set[str],
         threshold: float,
         now: Optional[datetime] = None,
+        explain: bool = False,
     ) -> dict:
         now = now or datetime.now(timezone.utc)
         nodes = self._d["knowledge_nodes"]
@@ -135,7 +151,18 @@ class MemoryRepo(Repo):
             "after_check4_temporal": len(c4),
             "after_check5_derivability": len(c5),
         }
-        return {"funnel": funnel, "survivors": c5}
+        out = {"funnel": funnel, "survivors": c5}
+        if explain:
+            # Operator/audit overlay (NOT what the AI session receives — that
+            # stays silent). Shows which nodes each check dropped, for the demo.
+            out["removed"] = {
+                "check1_isolation": _diff(pool, c1),
+                "check2_compliance": _diff(c1, c2),
+                "check3_permission": _diff(c2, c3),
+                "check4_temporal": _diff(c3, c4),
+                "check5_derivability": _diff(c4, c5),
+            }
+        return out
 
 
 class SupabaseRepo(Repo):
@@ -199,6 +226,7 @@ class SupabaseRepo(Repo):
         blocked_tags: set[str],
         threshold: float,
         now: Optional[datetime] = None,
+        explain: bool = False,
     ) -> dict:
         now = now or datetime.now(timezone.utc)
         now_iso = now.isoformat()
@@ -234,11 +262,26 @@ class SupabaseRepo(Repo):
             "after_check4_temporal": count_only("c4"),
             "after_check5_derivability": count_only("c5"),
         }
-        survivors = self._apply_checks(
-            base(), org_id=org_id, allowed_level_ids=allowed_level_ids,
-            blocked_tags=blocked_tags, threshold=threshold, now_iso=now_iso, upto=5,
-        ).execute().data
-        return {"funnel": funnel, "survivors": survivors}
+        def stage(upto: int):
+            return self._apply_checks(
+                base(), org_id=org_id, allowed_level_ids=allowed_level_ids,
+                blocked_tags=blocked_tags, threshold=threshold, now_iso=now_iso,
+                upto=upto,
+            ).execute().data
+
+        survivors = stage(5)
+        out = {"funnel": funnel, "survivors": survivors}
+        if explain:
+            pool = base().execute().data
+            s = {k: stage(k) for k in range(1, 6)}
+            out["removed"] = {
+                "check1_isolation": _diff(pool, s[1]),
+                "check2_compliance": _diff(s[1], s[2]),
+                "check3_permission": _diff(s[2], s[3]),
+                "check4_temporal": _diff(s[3], s[4]),
+                "check5_derivability": _diff(s[4], s[5]),
+            }
+        return out
 
 
 def get_repo() -> Repo:

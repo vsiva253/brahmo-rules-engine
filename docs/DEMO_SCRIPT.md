@@ -4,6 +4,14 @@ Have both servers running before you hit record:
 `uvicorn main:app --port 8000` and `npm run dev` (→ localhost:3000).
 Speak the **bold** lines; they map to the rubric.
 
+**Two shortcuts built for the demo:**
+- **▶ Guided tour** button — auto-runs Priya → Vikram → Suresh with a caption for
+  each. Use it if you want a fool-proof run; otherwise drive manually.
+- **Click any funnel bar** — expands the exact nodes that check removed (ids,
+  titles, why). This answers "show me a node Priya can't see and why" with a
+  click. Note: this is an opt-in operator/audit overlay (`?explain=true`); the
+  default candidate-set response stays silent.
+
 ---
 
 ## [2 min] Architecture — "Zero LLM, fully deterministic"
