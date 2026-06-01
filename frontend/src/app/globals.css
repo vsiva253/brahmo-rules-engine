@@ -14,3 +14,19 @@ body {
 .bar-anim {
   transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* DAG nodes/edges animate their colour when the user switches */
+.dag-node circle,
+.dag-node rect {
+  transition: fill 500ms ease, stroke 500ms ease, opacity 500ms ease;
+}
+.dag-edge {
+  transition: stroke 500ms ease, opacity 500ms ease;
+}
+.dag-node.entry circle {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.35; }
+}
