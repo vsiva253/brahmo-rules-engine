@@ -1,0 +1,19 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+
+# Node / Next
+node_modules/
+.next/
+out/
+npm-debug.log*
+.env.local
+
+# OS / editor
+.DS_Store
+.qodo/
+.vscode/
+.idea/
