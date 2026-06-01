@@ -6,6 +6,7 @@ import FilterFunnel from "@/components/FilterFunnel";
 import CandidateTable from "@/components/CandidateTable";
 import DagTree from "@/components/DagTree";
 import ComparisonView from "@/components/ComparisonView";
+import CountUp from "@/components/CountUp";
 
 export default function Home() {
   const [users, setUsers] = useState<UserLite[]>([]);
@@ -59,185 +60,218 @@ export default function Home() {
   const sel = users.find((u) => u.id === userId);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6">
-      {/* Header */}
-      <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-50">
-            BRAHMO Rules Engine
-          </h1>
-          <p className="text-sm text-slate-400">
-            BFS Traversal + 5-Check Filter · knowledge graph → candidate set
-          </p>
-        </div>
-        <div className="flex items-center gap-2 text-xs">
-          <span className="rounded-full bg-emerald-500/15 px-3 py-1 font-semibold text-emerald-300">
-            ZERO LLM
-          </span>
-          <span className="rounded-full bg-sky-500/15 px-3 py-1 font-semibold text-sky-300">
-            DETERMINISTIC
-          </span>
-          {result && (
-            <span className="rounded-full bg-slate-700/40 px-3 py-1 font-mono text-slate-300">
-              backend: {result.backend}
-            </span>
-          )}
+    <div className="min-h-screen">
+      {/* App bar */}
+      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/80 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <Logo />
+            <div>
+              <div className="text-base font-bold leading-tight text-slate-900">
+                BRAHMO <span className="font-medium text-slate-400">Rules Engine</span>
+              </div>
+              <div className="text-xs text-slate-500">
+                BFS traversal + 5-check filter — knowledge graph to candidate set
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 text-xs">
+            <Pill tone="emerald">● ZERO LLM</Pill>
+            <Pill tone="sky">● DETERMINISTIC</Pill>
+            {result && <Pill tone="slate">backend: {result.backend}</Pill>}
+          </div>
         </div>
       </header>
 
-      {/* Tabs */}
-      <div className="mb-4 flex gap-2">
-        {(["pipeline", "compare"] as const).map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-              tab === t
-                ? "bg-slate-700 text-white"
-                : "bg-slate-800/50 text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            {t === "pipeline" ? "Pipeline" : "Compare users"}
-          </button>
-        ))}
-      </div>
-
-      {err && (
-        <div className="mb-4 rounded-md border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-300">
-          {err} — is the backend running on :8000? (<code>uvicorn main:app --port 8000</code>)
+      <main className="mx-auto max-w-7xl px-4 py-6">
+        {/* Tabs */}
+        <div className="mb-4 flex gap-2">
+          {(["pipeline", "compare"] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${
+                tab === t
+                  ? "bg-brand-600 text-white shadow-sm"
+                  : "bg-white text-slate-500 ring-1 ring-slate-200 hover:text-slate-800"
+              }`}
+            >
+              {t === "pipeline" ? "Pipeline" : "Compare users"}
+            </button>
+          ))}
         </div>
-      )}
 
-      {tab === "compare" ? (
-        <ComparisonView />
-      ) : (
-        <>
-          {/* Controls */}
-          <div className="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-panel/60 p-3">
-            <label className="text-sm text-slate-300">User</label>
-            <select
-              value={userId}
-              onChange={(e) => setUserId(e.target.value)}
-              className="rounded-md border border-line bg-ink px-3 py-1.5 text-sm text-slate-100"
-            >
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.name} — {u.role}, L{u.ceiling_level}, {u.department}
-                </option>
-              ))}
-            </select>
-            <button
-              onClick={() => run(userId)}
-              className="rounded-md bg-emerald-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-emerald-500"
-            >
-              {loading ? "Running…" : "Run Pipeline"}
-            </button>
-            <button
-              onClick={runTour}
-              disabled={!!tourCaption}
-              className="rounded-md border border-fuchsia-500/50 bg-fuchsia-500/10 px-3 py-1.5 text-sm font-semibold text-fuchsia-200 hover:bg-fuchsia-500/20 disabled:opacity-50"
-            >
-              {tourCaption ? "Touring…" : "▶ Guided tour"}
-            </button>
-            {sel && (
-              <span className="text-xs text-slate-400">
-                clearance: {sel.compliance_clearance.length
-                  ? sel.compliance_clearance.join(", ")
-                  : "none"}
-              </span>
-            )}
-            {result && (
-              <span className="ml-auto font-mono text-xs text-slate-300">
-                {result.pipeline_timing.total_ms} ms · {result.candidate_count} nodes ·
-                0 LLM calls
-              </span>
-            )}
+        {err && (
+          <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+            {err} — is the backend running on :8000?{" "}
+            <code className="rounded bg-rose-100 px-1">uvicorn main:app --port 8000</code>
           </div>
+        )}
 
-          {/* Guided-tour caption */}
-          {tourCaption && (
-            <div className="mb-4 rounded-lg border border-fuchsia-500/40 bg-fuchsia-500/10 p-3 text-sm text-fuchsia-100">
-              <span className="mr-2 font-semibold text-fuchsia-300">TOUR</span>
-              {tourCaption}
-            </div>
-          )}
-
-          {/* Stage summary cards */}
-          {result && (
-            <div
-              className={`mb-5 grid grid-cols-2 gap-3 transition-opacity md:grid-cols-4 ${loading ? "opacity-40" : ""}`}
-            >
-              <StageCard label="TOTAL" value={result.funnel.total_nodes} sub="in graph" />
-              <StageCard label="BFS REACH" value={result.funnel.after_bfs} sub="reachable" />
-              <StageCard label="+ ZONE 2" value={result.funnel.after_zone2} sub="combined" />
-              <StageCard
-                label="5-CHECK"
-                value={result.candidate_count}
-                sub="final set"
-                highlight
-              />
-            </div>
-          )}
-
-          {/* Funnel */}
-          {result && (
-            <section className={`mb-5 rounded-lg border border-line bg-panel/40 p-4 transition-opacity ${loading ? "opacity-40" : ""}`}>
-              <h2 className="mb-3 text-sm font-semibold text-slate-200">
-                Filter Funnel — where each check removed nodes
-              </h2>
-              <FilterFunnel funnel={result.funnel} removed={result.removed_by_check} />
-            </section>
-          )}
-
-          {/* DAG + candidate set */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <section className="rounded-lg border border-line bg-panel/40 p-4">
-              <DagTree levels={levels} result={result} />
-            </section>
-            <section className="rounded-lg border border-line bg-panel/40 p-4">
-              {result ? (
-                <CandidateTable candidates={result.candidate_set} />
-              ) : (
-                <p className="text-sm text-slate-500">No result.</p>
+        {tab === "compare" ? (
+          <ComparisonView />
+        ) : (
+          <>
+            {/* Controls */}
+            <div className="card mb-5 flex flex-wrap items-center gap-3 p-3">
+              <label className="text-sm font-medium text-slate-600">User</label>
+              <select
+                value={userId}
+                onChange={(e) => setUserId(e.target.value)}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 shadow-sm focus:border-brand-500 focus:outline-none"
+              >
+                {users.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name} — {u.role}, L{u.ceiling_level}, {u.department}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={() => run(userId)}
+                className="rounded-lg bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
+              >
+                {loading ? "Running…" : "Run Pipeline"}
+              </button>
+              <button
+                onClick={runTour}
+                disabled={!!tourCaption}
+                className="rounded-lg border border-brand-300 bg-brand-50 px-3 py-1.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-100 disabled:opacity-50"
+              >
+                {tourCaption ? "Touring…" : "▶ Guided tour"}
+              </button>
+              {sel && (
+                <span className="flex items-center gap-1.5 text-xs text-slate-500">
+                  <RoleBadge role={sel.role} />
+                  clearance: {sel.compliance_clearance.length ? sel.compliance_clearance.join(", ") : "none"}
+                </span>
               )}
-            </section>
-          </div>
-        </>
-      )}
-    </main>
+              {result && (
+                <span className="ml-auto font-mono text-xs text-slate-500">
+                  {result.pipeline_timing.total_ms} ms · 0 LLM calls
+                </span>
+              )}
+            </div>
+
+            {/* Guided-tour caption */}
+            {tourCaption && (
+              <div className="fadeup mb-5 rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm text-brand-800">
+                <span className="mr-2 rounded bg-brand-600 px-1.5 py-0.5 text-[10px] font-bold text-white">TOUR</span>
+                {tourCaption}
+              </div>
+            )}
+
+            {/* Stage cards */}
+            {result && (
+              <div className={`mb-5 grid grid-cols-2 gap-3 transition-opacity md:grid-cols-4 ${loading ? "opacity-50" : ""}`}>
+                <StageCard label="TOTAL" value={result.funnel.total_nodes} sub="in graph" />
+                <StageCard label="BFS REACH" value={result.funnel.after_bfs} sub="reachable" arrow />
+                <StageCard label="+ ZONE 2" value={result.funnel.after_zone2} sub="combined" arrow />
+                <StageCard label="5-CHECK" value={result.candidate_count} sub="final set" arrow highlight />
+              </div>
+            )}
+
+            {/* Funnel */}
+            {result && (
+              <section className={`card mb-5 p-5 transition-opacity ${loading ? "opacity-50" : ""}`}>
+                <h2 className="mb-1 text-sm font-semibold text-slate-800">Filter Funnel</h2>
+                <p className="mb-4 text-xs text-slate-500">
+                  {result.funnel.total_nodes} nodes enter · {result.candidate_count} survive all five sequential checks
+                </p>
+                <FilterFunnel funnel={result.funnel} removed={result.removed_by_check} />
+              </section>
+            )}
+
+            {/* DAG + candidates */}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+              <section className="card p-5">
+                <DagTree levels={levels} result={result} />
+              </section>
+              <section className="card p-5">
+                {result ? (
+                  <CandidateTable candidates={result.candidate_set} />
+                ) : (
+                  <p className="text-sm text-slate-400">No result.</p>
+                )}
+              </section>
+            </div>
+          </>
+        )}
+
+        <footer className="mt-8 text-center text-[11px] text-slate-400">
+          Deterministic · zero-LLM · silent exclusion · GAP-5 — same graph, different user, different result
+        </footer>
+      </main>
+    </div>
   );
 }
 
 function StageCard({
-  label,
-  value,
-  sub,
-  highlight,
+  label, value, sub, highlight, arrow,
 }: {
-  label: string;
-  value: number;
-  sub: string;
-  highlight?: boolean;
+  label: string; value: number; sub: string; highlight?: boolean; arrow?: boolean;
 }) {
   return (
-    <div
-      className={`rounded-lg border p-3 ${
-        highlight
-          ? "border-emerald-500/40 bg-emerald-500/10"
-          : "border-line bg-panel/60"
-      }`}
-    >
-      <div className="text-xs font-medium uppercase tracking-wide text-slate-400">
-        {label}
-      </div>
+    <div className="relative">
+      {arrow && (
+        <div className="absolute -left-2.5 top-1/2 hidden -translate-y-1/2 text-slate-300 md:block">
+          →
+        </div>
+      )}
       <div
-        className={`text-3xl font-bold ${
-          highlight ? "text-emerald-300" : "text-slate-100"
+        className={`card p-4 ${
+          highlight ? "bg-brand-50 ring-1 ring-brand-200" : ""
         }`}
       >
-        {value}
+        <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          {label}
+        </div>
+        <CountUp
+          value={value}
+          className={`block text-4xl font-extrabold tabular-nums ${
+            highlight ? "text-brand-600" : "text-slate-800"
+          }`}
+        />
+        <div className="text-xs text-slate-400">{sub}</div>
       </div>
-      <div className="text-xs text-slate-500">{sub}</div>
+    </div>
+  );
+}
+
+function Pill({ children, tone }: { children: React.ReactNode; tone: "emerald" | "sky" | "slate" }) {
+  const map = {
+    emerald: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+    sky: "bg-sky-50 text-sky-700 ring-sky-200",
+    slate: "bg-slate-50 text-slate-600 ring-slate-200",
+  }[tone];
+  return (
+    <span className={`rounded-full px-3 py-1 text-[11px] font-semibold ring-1 ${map}`}>
+      {children}
+    </span>
+  );
+}
+
+function RoleBadge({ role }: { role: string }) {
+  const tone: Record<string, string> = {
+    ADMIN: "bg-rose-100 text-rose-700",
+    HOD: "bg-amber-100 text-amber-700",
+    EDITOR: "bg-sky-100 text-sky-700",
+    VIEWER: "bg-slate-100 text-slate-600",
+    QUALITY: "bg-violet-100 text-violet-700",
+    AUDITOR: "bg-teal-100 text-teal-700",
+  };
+  return (
+    <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${tone[role] ?? "bg-slate-100 text-slate-600"}`}>
+      {role}
+    </span>
+  );
+}
+
+function Logo() {
+  return (
+    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 shadow-sm">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M3 5h18l-7 8v6l-4 2v-8L3 5z" fill="white" />
+      </svg>
     </div>
   );
 }

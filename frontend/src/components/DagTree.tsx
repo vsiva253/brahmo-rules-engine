@@ -55,23 +55,23 @@ export default function DagTree({
     : "off";
 
   const FILL: Record<string, string> = {
-    entry: "#e879f9", allowed: "#34d399", reach: "#fbbf24",
-    global: "#22d3ee", off: "#1e293b",
+    entry: "#0d9488", allowed: "#10b981", reach: "#f59e0b",
+    global: "#06b6d4", off: "#e2e8f0",
   };
   const STROKE: Record<string, string> = {
-    entry: "#f5d0fe", allowed: "#6ee7b7", reach: "#fcd34d",
-    global: "#67e8f9", off: "#334155",
+    entry: "#0f766e", allowed: "#059669", reach: "#d97706",
+    global: "#0891b2", off: "#cbd5e1",
   };
 
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <div className="text-sm font-semibold text-slate-200">
-          DAG — hierarchy levels{" "}
-          {result && <span className="text-xs font-normal text-slate-400">(entry: {entry})</span>}
+        <div className="text-sm font-semibold text-slate-800">
+          Hierarchy DAG{" "}
+          {result && <span className="text-xs font-normal text-slate-400">· entry {entry}</span>}
         </div>
-        <div className="text-[10px] text-slate-500">
-          {reachable.size}/{levels.length} levels reachable
+        <div className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+          {reachable.size}/{levels.length} reachable
         </div>
       </div>
 
@@ -85,8 +85,8 @@ export default function DagTree({
               className="dag-edge"
               x1={pos[e.from].x} y1={pos[e.from].y}
               x2={pos[e.to].x} y2={pos[e.to].y}
-              stroke={childReach ? "#34d39966" : "#1e293b"}
-              strokeWidth={childReach ? 1.5 : 1}
+              stroke={childReach ? "#5eead4" : "#e2e8f0"}
+              strokeWidth={childReach ? 2 : 1}
             />
           );
         })}
@@ -104,16 +104,16 @@ export default function DagTree({
               />
               {l.node_count > 0 && (
                 <text x={p.x} y={p.y + 3.5} textAnchor="middle"
-                  fontSize="9" fontWeight="700" fill="#0b1220">
+                  fontSize="9" fontWeight="700" fill={dim ? "#94a3b8" : "#ffffff"}>
                   {l.node_count}
                 </text>
               )}
               <text x={p.x} y={p.y + 27} textAnchor="middle"
-                fontSize="8.5" fill={dim ? "#475569" : "#cbd5e1"}>
+                fontSize="8.5" fontWeight="500" fill={dim ? "#94a3b8" : "#475569"}>
                 {shortName(l.level_name)}
               </text>
               <text x={p.x} y={p.y - 19} textAnchor="middle"
-                fontSize="7.5" fill="#64748b">
+                fontSize="7.5" fill="#94a3b8">
                 L{l.level_number}
               </text>
             </g>
@@ -121,13 +121,13 @@ export default function DagTree({
         })}
       </svg>
 
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-slate-400">
-        <Legend c="#e879f9" t="entry point" />
-        <Legend c="#34d399" t="reachable + permitted" />
-        <Legend c="#fbbf24" t="reachable, above ceiling" />
-        <Legend c="#22d3ee" t="Zone 2 global" />
-        <Legend c="#1e293b" t="not reachable (silently excluded)" />
-        <span className="text-slate-500">· number in node = knowledge nodes there</span>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-slate-500">
+        <Legend c="#0d9488" t="entry point" />
+        <Legend c="#10b981" t="reachable + permitted" />
+        <Legend c="#f59e0b" t="reachable, above ceiling" />
+        <Legend c="#06b6d4" t="Zone 2 global" />
+        <Legend c="#e2e8f0" t="not reachable (silently excluded)" />
+        <span className="text-slate-400">· number = nodes at that level</span>
       </div>
     </div>
   );
